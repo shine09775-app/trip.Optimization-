@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPAC Delivery Calculator Hub</title>
+  <link rel="stylesheet" href="iSupplyTheme.css">
+  <style>
+    :root {
+      --hero-red: linear-gradient(135deg, #d91f2f 0%, #b81422 100%);
+      --hero-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(225, 29, 46, 0.10), transparent 34%),
+        radial-gradient(circle at top right, rgba(185, 28, 28, 0.10), transparent 28%),
+        var(--bg);
+    }
+
+    .hub-shell {
+      min-height: 100vh;
+      padding: 32px 20px 48px;
+    }
+
+    .hub-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero {
+      background: var(--hero-surface);
+      border: 1px solid rgba(225, 29, 46, 0.12);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: min(34%, 320px);
+      background: var(--hero-red);
+      clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+      padding: 32px;
+    }
+
+    .brand-panel {
+      color: #fff;
+      display: grid;
+      gap: 14px;
+      justify-items: start;
+    }
+
+    .brand-panel img {
+      width: 132px;
+      height: auto;
+      display: block;
+      background: #fff;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 16px;
+      padding-left: 10px;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.05;
+      font-weight: 1000;
+      color: var(--text);
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 700px;
+      color: var(--text-2);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text-2);
+      font-weight: 800;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .tool-card {
+      display: grid;
+      gap: 18px;
+      padding: 26px;
+      min-height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tool-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(225, 29, 46, 0.08);
+    }
+
+    .tool-head,
+    .tool-body,
+    .tool-actions {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tool-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tool-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: rgba(225, 29, 46, 0.10);
+      color: var(--brand);
+      font-size: 28px;
+      font-weight: 900;
+      flex: none;
+    }
+
+    .tool-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 1000;
+    }
+
+    .tool-subtitle {
+      margin: 6px 0 0;
+      color: var(--text-3);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tool-body {
+      display: grid;
+      gap: 12px;
+      color: var(--text-2);
+    }
+
+    .tool-body p {
+      margin: 0;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text-2);
+      font-weight: 700;
+    }
+
+    .feature-item::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand);
+      margin-top: 7px;
+      flex: none;
+    }
+
+    .tool-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .tool-actions .btn {
+      min-width: 180px;
+    }
+
+    .quick-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .quick-panel .card-body {
+      display: grid;
+      gap: 18px;
+    }
+
+    .quick-links {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 800;
+      transition: 120ms ease;
+    }
+
+    .quick-link:hover {
+      border-color: rgba(225, 29, 46, 0.28);
+      box-shadow: var(--shadow-sm);
+      color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .guide-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 12px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .guide-list strong {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(225, 29, 46, 0.10);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      flex: none;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero::before {
+        width: 100%;
+        height: 180px;
+        inset: 0 0 auto 0;
+        clip-path: none;
+      }
+
+      .hero-content,
+      .quick-panel,
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-content {
+        gap: 20px;
+        padding-top: 28px;
+      }
+
+      .hero-copy {
+        padding-left: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hub-shell {
+        padding: 18px 14px 28px;
+      }
+
+      .hero-content,
+      .tool-card {
+        padding: 20px;
+      }
+
+      .hero-copy p {
+        font-size: 15px;
+      }
+
+      .tool-title {
+        font-size: 24px;
+      }
+
+      .tool-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hub-shell">
+    <div class="hub-container">
+      <section class="hero">
+        <div class="hero-content">
+          <div class="brand-panel">
+            <img src="cpac-logo.jpg" alt="CPAC Logo">
+            <div class="brand-tag">CPAC Delivery Tools</div>
+          </div>
+
+          <div class="hero-copy">
+            <span class="chip red">Trip cu.m. Calculator Hub</span>
+            <h1>ศูนย์เข้าใช้งานเครื่องคำนวณเที่ยวบรรทุก สำหรับงานขนส่ง CPAC</h1>
+            <p>เลือกใช้งานได้ 2 รูปแบบตามโจทย์ธุรกิจ ทั้งการคำนวณแบบเที่ยวบรรทุกเต็มคัน Full Load และการหาแนวทางที่มีค่าใช้จ่ายต่ำสุดในกรณีบรรทุกไม่เต็มเที่ยวแบบ Optimize จากหน้าเดียว.</p>
+            <div class="hero-metrics">
+              <div class="metric-chip">2 Calculator พร้อมใช้งาน</div>
+              <div class="metric-chip">ออกแบบตาม iSupply Theme</div>
+              <div class="metric-chip">รองรับ Desktop และ Mobile</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tool-grid">
+        <article class="card tool-card">
+          <div class="tool-head">
+            <div>
+              <span class="chip red">Full Load</span>
+              <h2 class="tool-title">การคำนวณเที่ยวบรรทุกแบบเต็มเที่ยว</h2>
+              <p class="tool-subtitle">สำหรับกรณีจัดเที่ยวขนส่งแบบเต็มคัน</p>
+            </div>
+            <div class="tool-icon">F</div>
+          </div>
+
+          <div class="tool-body">
+            <p>เหมาะสำหรับตรวจสอบจำนวนเที่ยวบรรทุกจากปริมาณสินค้ารวม เมื่อมีเงื่อนไขการวิ่งแบบเต็มเที่ยวและต้องการผลลัพธ์ที่ตรงไปตรงมาสำหรับการวางแผน dispatch.</p>
+            <div class="feature-list">
+              <div class="feature-item">คำนวณจำนวนเที่ยวตามเงื่อนไข Full Load</div>
+              <div class="feature-item">เหมาะกับงานวางแผนทรัพยากรขนส่งรายวัน</div>
+              <div class="feature-item">เข้าใช้งานได้ทันทีจากไฟล์เดิมของระบบ</div>
+            </div>
+          </div>
+
+          <div class="tool-actions">
+            <a class="btn btn-primary" href="cpac_delivery_fullload_logic.html">เปิด Full Load Calculator</a>
+            <a class="btn" href="cpac_delivery_fullload_logic.html">ดูหน้าคำนวณ</a>
+          </div>
+        </article>
+
+        <article class="card tool-card">
+          <div class="tool-head">
+            <div>
+              <span class="chip yellow">Optimize</span>
+              <h2 class="tool-title">การคำนวณค่าใช้จ่ายต่ำสุดแบบไม่เต็มเที่ยว</h2>
+              <p class="tool-subtitle">สำหรับกรณีหาทางเลือกต้นทุนที่เหมาะสมที่สุด</p>
+            </div>
+            <div class="tool-icon">O</div>
+          </div>
+
+          <div class="tool-body">
+            <p>เหมาะสำหรับกรณีที่ปริมาณไม่เต็มเที่ยว แต่ต้องการคำนวณทางเลือกที่มีต้นทุนรวมต่ำสุด โดยใช้ตรรกะ optimization เพื่อสนับสนุนการตัดสินใจด้านค่าใช้จ่าย.</p>
+            <div class="feature-list">
+              <div class="feature-item">เปรียบเทียบกรณีไม่เต็มเที่ยวตามตรรกะ Optimize</div>
+              <div class="feature-item">ช่วยเลือกแนวทางที่ประหยัดต้นทุนมากกว่า</div>
+              <div class="feature-item">เชื่อมไปยังหน้าคำนวณ optimization โดยตรง</div>
+            </div>
+          </div>
+
+          <div class="tool-actions">
+            <a class="btn btn-primary" href="cpac_delivery_optimization%20Logic.html">เปิด Optimize Calculator</a>
+            <a class="btn" href="cpac_delivery_optimization%20Logic.html">ดูหน้าคำนวณ</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="quick-panel">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Quick Access</div>
+              <div class="card-subtitle">เลือกเข้าหน้าคำนวณตามรูปแบบงาน</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="quick-links">
+              <a class="quick-link" href="cpac_delivery_fullload_logic.html">
+                <span>Full Load Calculator</span>
+                <span class="chip red">Route 01</span>
+              </a>
+              <a class="quick-link" href="cpac_delivery_optimization%20Logic.html">
+                <span>Optimization Calculator</span>
+                <span class="chip yellow">Route 02</span>
+              </a>
+            </div>
+            <p class="text-muted">หน้าเริ่มต้นนี้ทำหน้าที่เป็นประตูเข้าสู่เครื่องมือคำนวณ โดยยังคงแยก logic ของแต่ละเครื่องมือไว้ในไฟล์ต้นทางเดิม.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">วิธีเลือกใช้งาน</div>
+              <div class="card-subtitle">แนวทางสั้นสำหรับผู้ใช้งาน</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <ol class="guide-list">
+              <li><strong>1</strong><span>หากต้องการคำนวณจำนวนเที่ยวจากการบรรทุกเต็มคัน ให้เข้า <b>Full Load</b>.</span></li>
+              <li><strong>2</strong><span>หากของไม่เต็มเที่ยวและต้องการหาต้นทุนต่ำสุด ให้เข้า <b>Optimize</b>.</span></li>
+              <li><strong>3</strong><span>กลับมาที่หน้านี้ได้ตลอด เพื่อสลับไปมาระหว่างเครื่องมือทั้งสองแบบ.</span></li>
+            </ol>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="iSupplyTheme.css">
+<title>CPAC — Delivery Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface2: var(--surface-2);
+    --accent: var(--brand);
+    --accent2: #2563eb;
+    --warn: #f59e0b;
+    --muted: var(--text-3);
+    --big-truck: #4a9eff;
+    --small-truck: #16a34a;
+    --cpac-red: var(--brand-dark);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(225, 29, 46, 0.10), transparent 34%),
+      radial-gradient(circle at top right, rgba(185, 28, 28, 0.08), transparent 28%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(225,29,46,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(225,29,46,0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+    padding: 24px 28px;
+    border: 1px solid rgba(225, 29, 46, 0.12);
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%);
+    box-shadow: var(--shadow);
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 108px;
+    height: 108px;
+    object-fit: contain;
+    padding: 12px;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid rgba(225, 29, 46, 0.12);
+    box-shadow: 0 12px 24px rgba(17, 24, 39, 0.10);
+    flex: none;
+  }
+
+  .header-title {
+    display: grid;
+    gap: 10px;
+  }
+
+  .header-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(225, 29, 46, 0.10);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-title h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.08;
+  }
+
+  .header-title p {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.65;
+    max-width: 720px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .version-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .header {
+      flex-direction: column;
+      padding: 22px;
+    }
+
+    .header-actions {
+      align-items: flex-start;
+    }
+
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .container {
+      padding: 18px 14px 32px;
+    }
+
+    .header {
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .header-brand {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .brand-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+    }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-header {
+    padding: 14px 16px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface2) 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  .card-body { padding: 20px; }
+
+  /* INPUTS */
+  .field { margin-bottom: 20px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  /* ZONE SELECTOR */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .zone-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    padding: 10px 6px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-size: 12px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .zone-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .zone-btn.active {
+    background: rgba(232,200,74,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .zone-btn .code {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .zone-btn .name {
+    font-size: 10px;
+    opacity: 0.7;
+  }
+
+  /* TRUCK TYPE */
+  .truck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .truck-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text-2);
+    padding: 14px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-size: 12px;
+    text-align: center;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .truck-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  .truck-btn .label { font-weight: 600; font-size: 13px; }
+  .truck-btn .sub { font-size: 10px; opacity: 0.6; margin-top: 2px; }
+
+  .truck-btn.big.active {
+    background: rgba(74,158,255,0.1);
+    border-color: var(--big-truck);
+    color: var(--big-truck);
+  }
+
+  .truck-btn.small.active {
+    background: rgba(63,185,80,0.1);
+    border-color: var(--small-truck);
+    color: var(--small-truck);
+  }
+
+  .truck-btn:hover { opacity: 0.85; }
+
+  /* VOLUME SLIDER */
+  .volume-display {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .volume-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .volume-unit {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .volume-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(232,200,74,0.5);
+  }
+
+  .volume-range-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .volume-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .vol-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    text-align: center;
+    outline: none;
+    width: 100%;
+  }
+
+  .vol-input:focus { border-color: var(--accent); }
+
+  /* RESULT PANEL */
+  .result-panel { display: flex; flex-direction: column; gap: 12px; }
+
+  /* STATUS BADGE */
+  .status-badge {
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid;
+    transition: all 0.2s;
+  }
+
+  .status-badge.ok {
+    background: rgba(63,185,80,0.08);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .status-badge.warn {
+    background: rgba(210,153,34,0.08);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .status-badge.error {
+    background: rgba(248,81,73,0.08);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .status-icon { font-size: 20px; }
+
+  /* METRIC CARDS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .metric .m-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .metric .m-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .metric .m-unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .metric.highlight .m-value { color: var(--accent); }
+  .metric.full-width { grid-column: 1/-1; }
+
+  /* COST BREAKDOWN */
+  .breakdown {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-row .bk-label { color: var(--muted); }
+  .breakdown-row .bk-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .breakdown-row.total {
+    background: rgba(232,200,74,0.06);
+    border-top: 1px solid var(--accent);
+  }
+
+  .breakdown-row.total .bk-label { color: var(--accent); font-weight: 600; }
+  .breakdown-row.total .bk-val { color: var(--accent); font-size: 18px; }
+
+  /* PROGRESS BAR */
+  .vol-bar-wrap {
+    margin-top: 4px;
+  }
+
+  .vol-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .vol-bar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .vol-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease, background 0.3s;
+  }
+
+  .vol-bar-markers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* RATE TABLE */
+  .rate-update-note {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.28);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--warn);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* REFERENCE TABLE */
+  .ref-section {
+    margin-top: 24px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+    padding-left: 4px;
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .ref-table th {
+    background: var(--brand);
+    color: var(--text-invert);
+    font-weight: 800;
+    padding: 8px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .ref-table thead tr:first-child th[colspan] {
+    color: var(--text-invert) !important;
+  }
+
+  .ref-table td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .ref-table td.zone-code-cell {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+    width: 60px;
+  }
+
+  .ref-table td.zone-name-cell {
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    text-align: left;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  .updated-rate {
+    color: var(--warn);
+    font-weight: 700;
+    position: relative;
+  }
+
+  .updated-rate::after {
+    content: '↑';
+    font-size: 9px;
+    margin-left: 2px;
+    color: var(--warn);
+  }
+
+  .ref-table tr.active-zone td {
+    background: rgba(232,200,74,0.05);
+  }
+
+  .truck-type-big { color: var(--big-truck); font-weight: 600; }
+  .truck-type-small { color: var(--small-truck); font-weight: 600; }
+
+  /* HIGHLIGHT ACTIVE ZONE */
+  .ref-table tr.highlight-row td {
+    background: rgba(232,200,74,0.08);
+    border-color: rgba(232,200,74,0.3);
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in { animation: fadeIn 0.25s ease forwards; }
+
+  .pulse-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+    margin-right: 6px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-brand">
+      <img class="brand-logo" src="cpac-logo.jpg" alt="CPAC Logo">
+      <div class="header-title">
+        <span class="header-kicker">Full Load Logic</span>
+        <h1>Delivery Cost Calculator</h1>
+      <p>คอนกรีตผสมเสร็จ — คำนวณค่าจัดส่งตามโซนและปริมาณ</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="index.html">Home</a>
+      <div class="version-tag"><span class="pulse-dot"></span>Live</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: INPUT -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="dot"></div>
+          INPUT
+        </div>
+        <div class="card-body">
+
+          <!-- ZONE -->
+          <div class="field">
+            <label>📍 เลือก Zone</label>
+            <div class="zone-grid" id="zoneGrid">
+              <button class="zone-btn active" data-zone="N" onclick="selectZone('N')">
+                <span class="code">N</span><span class="name">North</span>
+              </button>
+              <button class="zone-btn" data-zone="NE" onclick="selectZone('NE')">
+                <span class="code">NE</span><span class="name">Northeast</span>
+              </button>
+              <button class="zone-btn" data-zone="S" onclick="selectZone('S')">
+                <span class="code">S</span><span class="name">South</span>
+              </button>
+              <button class="zone-btn" data-zone="M" onclick="selectZone('M')">
+                <span class="code">M</span><span class="name">Metro</span>
+              </button>
+              <button class="zone-btn" data-zone="E" onclick="selectZone('E')">
+                <span class="code">E</span><span class="name">East</span>
+              </button>
+              <button class="zone-btn" data-zone="W" onclick="selectZone('W')">
+                <span class="code">W</span><span class="name">West</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TRUCK TYPE -->
+          <div class="field">
+            <label>🚚 ประเภทรถ</label>
+            <div class="truck-grid">
+              <button class="truck-btn big active" id="btnBig" onclick="selectTruck('BIG')">
+                <span class="icon">🚛</span>
+                <span class="label">รถโม่ใหญ่</span>
+                <span class="sub">Full Load = 5 ลบ.ม.</span>
+              </button>
+              <button class="truck-btn small" id="btnSmall" onclick="selectTruck('SMALL')">
+                <span class="icon">🚐</span>
+                <span class="label">รถโม่เล็ก</span>
+                <span class="sub">Full Load = 2 ลบ.ม.</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- VOLUME -->
+          <div class="field">
+            <label>📦 ปริมาณรวม (ลบ.ม.)</label>
+            <div class="volume-display">
+              <span class="volume-num" id="volDisplay">3.0</span>
+              <span class="volume-unit">ลบ.ม.</span>
+            </div>
+            <input type="range" class="volume-slider" id="volSlider"
+              min="0" max="200" step="0.5" value="3"
+              oninput="updateVolume(this.value)">
+            <div class="volume-range-labels">
+              <span>0</span><span>50</span><span>100</span><span>150</span><span>200</span>
+            </div>
+            <div class="volume-input-row">
+              <input type="number" class="vol-input" id="volInput"
+                min="0" max="200" step="0.5" value="3"
+                onchange="updateVolume(this.value)"
+                placeholder="กรอกเอง (0–200)">
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULT -->
+    <div class="result-panel" id="resultPanel">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- REFERENCE TABLE -->
+  <div class="ref-section">
+    <div class="section-label">ตารางอ้างอิงค่าขนส่งทุก Zone</div>
+    <div class="card">
+      <div class="card-body" style="padding: 0;">
+        <table class="ref-table" id="refTable">
+          <thead>
+            <tr>
+              <th rowspan="2">Zone</th>
+              <th rowspan="2">ชื่อ</th>
+              <th colspan="3" style="color: var(--big-truck);">🚛 รถโม่ใหญ่</th>
+              <th colspan="3" style="color: var(--small-truck);">🚐 รถโม่เล็ก</th>
+            </tr>
+            <tr>
+              <th>Min (ลบ.ม.)</th>
+              <th>ส่วนเกิน (บ./ลบ.ม.)</th>
+              <th>หลัง 1 ธ.ค.</th>
+              <th>Min (ลบ.ม.)</th>
+              <th>ส่วนเกิน (บ./ลบ.ม.)</th>
+              <th>หลัง 1 ธ.ค.</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="rate-update-note">
+        ⚠️ &nbsp;<span>ราคาที่เป็นสีเหลือง <b>↑</b> = ปรับขึ้นหลัง 1 ธ.ค. — <b>NE รถเล็ก</b>: 350→400 บ.  |  <b>S รถใหญ่</b>: 350→400 บ.  |  ตัวเลขที่ใช้คำนวณในแอปนี้ = ราคาใหม่แล้ว</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>CPAC — Supply Chain Digital / Shine</span>
+    <span>ราคาก่อน VAT · Full Load BIG=5 ลบ.ม. / SMALL=2 ลบ.ม.</span>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const MASTER = {
+  N:  { name:"North",     big:{ min:3, full:5, rateNow:400, rateDec:400 }, small:{ min:2, full:2, rateNow:400, rateDec:400 } },
+  NE: { name:"Northeast", big:{ min:3, full:5, rateNow:400, rateDec:400 }, small:{ min:2, full:2, rateNow:350, rateDec:400 } },
+  S:  { name:"South",     big:{ min:3, full:5, rateNow:350, rateDec:400 }, small:{ min:2, full:2, rateNow:400, rateDec:400 } },
+  M:  { name:"Metro",     big:{ min:4, full:5, rateNow:350, rateDec:350 }, small:{ min:2, full:2, rateNow:500, rateDec:500 } },
+  E:  { name:"East",      big:{ min:4, full:5, rateNow:350, rateDec:350 }, small:{ min:2, full:2, rateNow:500, rateDec:500 } },
+  W:  { name:"West",      big:{ min:4, full:5, rateNow:350, rateDec:350 }, small:{ min:2, full:2, rateNow:500, rateDec:500 } },
+};
+
+let selectedZone = 'N';
+let selectedTruck = 'BIG';
+let volume = 3;
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+function selectZone(z) {
+  selectedZone = z;
+  document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-zone="${z}"]`).classList.add('active');
+  render();
+  renderRefTable();
+}
+
+function selectTruck(t) {
+  selectedTruck = t;
+  document.getElementById('btnBig').classList.toggle('active', t === 'BIG');
+  document.getElementById('btnSmall').classList.toggle('active', t === 'SMALL');
+  render();
+}
+
+function updateVolume(v) {
+  volume = parseFloat(v);
+  document.getElementById('volSlider').value = volume;
+  document.getElementById('volInput').value = volume;
+  document.getElementById('volDisplay').textContent = parseFloat(volume).toFixed(1);
+  render();
+}
+
+// ============================================================
+// CALCULATE — Multi-trip logic
+// Min = billing floor per trip (not delivery gate)
+// ส่วนเกิน/เที่ยว = Max(0, Min − vol_เที่ยวนั้น) × rate
+// Full Load = ไม่มีส่วนเกิน (vol = full → excess = 0)
+// ============================================================
+function calculate() {
+  const d = MASTER[selectedZone];
+  const t = selectedTruck === 'BIG' ? d.big : d.small;
+  const { min, full, rateDec } = t;
+  const vol = parseFloat(volume) || 0;
+  const rate = rateDec;
+
+  // Volume = 0
+  if (vol === 0) {
+    return { min, full, rate, vol,
+      status: 'ยังไม่ได้กรอกปริมาณ', statusClass: 'idle', statusIcon: '—',
+      trips: 0, fullTrips: 0, lastTripVol: 0,
+      lastTripExcess: 0, lastTripExcessCost: 0,
+      totalExcessCost: 0, barPct: 0, barColor: 'var(--border)' };
+  }
+
+  // Multi-trip split
+  const fullTrips   = Math.floor(vol / full);
+  const lastTripVol = parseFloat((vol % full).toFixed(4));
+  const totalTrips  = fullTrips + (lastTripVol > 0 ? 1 : 0);
+
+  // Excess per trip:
+  // - Full load trips → excess = 0  (vol = full, not below min)
+  // - Last trip → excess = Max(0, min − lastTripVol)
+  const lastTripExcess     = lastTripVol > 0 ? parseFloat(Math.max(0, min - lastTripVol).toFixed(4)) : 0;
+  const lastTripExcessCost = lastTripExcess * rate;
+  const totalExcessCost    = lastTripExcessCost; // full trips never have excess
+
+  // Status
+  let status, statusClass, statusIcon;
+  if (lastTripVol === 0) {
+    status = `${totalTrips} เที่ยว — เต็มทุกเที่ยว ไม่มีค่าส่วนเกิน`;
+    statusClass = 'ok'; statusIcon = '✅';
+  } else if (lastTripExcess === 0) {
+    // last trip ≥ min แต่ < full → ก็ไม่มีส่วนเกิน (เกิน min แล้ว)
+    status = `${totalTrips} เที่ยว — เที่ยวสุดท้าย ${lastTripVol.toFixed(1)} ลบ.ม. (≥ Min ${min}) ไม่มีค่าส่วนเกิน`;
+    statusClass = 'ok'; statusIcon = '✅';
+  } else {
+    status = `${totalTrips} เที่ยว — เที่ยวสุดท้าย ${lastTripVol.toFixed(1)} ลบ.ม. (ต่ำกว่า Min ${min} → ส่วนเกิน ${lastTripExcess.toFixed(1)} ลบ.ม.)`;
+    statusClass = 'warn'; statusIcon = '⚡';
+  }
+
+  const barPct  = lastTripVol > 0 ? Math.min(100, (lastTripVol / full) * 100) : 100;
+  const barColor = lastTripExcess > 0 ? 'var(--warn)' : 'var(--success)';
+
+  return { min, full, rate, vol, status, statusClass, statusIcon,
+    trips: totalTrips, fullTrips, lastTripVol,
+    lastTripExcess, lastTripExcessCost, totalExcessCost,
+    barPct, barColor };
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const c = calculate();
+  const { min, full, rate, vol, status, statusClass, statusIcon,
+    trips, fullTrips, lastTripVol, lastTripExcess, lastTripExcessCost,
+    totalExcessCost, barPct, barColor } = c;
+
+  const panel = document.getElementById('resultPanel');
+  const fmtB = (n) => n == null ? 'N/A' : n === 0 ? '฿0' : '฿' + n.toLocaleString('th-TH', {maximumFractionDigits:0});
+  const vatStr = totalExcessCost > 0 ? fmtB(Math.round(totalExcessCost * 1.07)) : '฿0';
+
+  // Trip breakdown rows
+  let tripRows = '';
+  if (vol > 0) {
+    if (fullTrips > 0) {
+      tripRows += `<div class="breakdown-row">
+        <span class="bk-label">Full Load ${full} ลบ.ม. × ${fullTrips} เที่ยว</span>
+        <span class="bk-val" style="color:var(--success)">${(fullTrips * full).toFixed(1)} ลบ.ม. — ไม่มีส่วนเกิน</span>
+      </div>`;
+    }
+    if (lastTripVol > 0) {
+      tripRows += `<div class="breakdown-row">
+        <span class="bk-label">เที่ยวสุดท้าย (ส่ง ${lastTripVol.toFixed(1)} ลบ.ม.)</span>
+        <span class="bk-val" style="color:${lastTripExcess>0?'var(--warn)':'var(--success)'}">
+          ${lastTripExcess > 0
+            ? `ต่ำกว่า Min ${min} → ส่วนเกิน ${lastTripExcess.toFixed(1)} ลบ.ม.`
+            : `≥ Min ${min} — ไม่มีส่วนเกิน`}
+        </span>
+      </div>`;
+      if (lastTripExcess > 0) {
+        tripRows += `<div class="breakdown-row" style="background:rgba(210,153,34,0.05);">
+          <span class="bk-label" style="padding-left:12px;">ส่วนเกิน: Max(0, ${min} − ${lastTripVol.toFixed(1)}) × ${rate.toLocaleString()} บ.</span>
+          <span class="bk-val" style="color:var(--warn)">${lastTripExcess.toFixed(1)} × ${rate.toLocaleString()} = ${fmtB(lastTripExcessCost)}</span>
+        </div>`;
+      }
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="card animate-in">
+      <div class="card-header">
+        <div class="dot" style="background:${statusClass==='ok'?'var(--success)':statusClass==='warn'?'var(--warn)':'var(--border)'}"></div>
+        สถานะ
+      </div>
+      <div class="card-body" style="padding:16px;">
+        <div class="status-badge ${statusClass === 'idle' ? 'warn' : statusClass}">
+          <span class="status-icon">${statusIcon}</span>
+          <span>${status}</span>
+        </div>
+        ${vol > 0 && lastTripVol > 0 ? `
+        <div class="vol-bar-wrap" style="margin-top:14px;">
+          <div class="vol-bar-labels">
+            <span>เที่ยวสุดท้าย</span><span>Min: ${min}</span><span>Full: ${full} ลบ.ม.</span>
+          </div>
+          <div class="vol-bar-track">
+            <div class="vol-bar-fill" style="width:${barPct}%;background:${barColor};"></div>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="metrics-grid animate-in">
+      <div class="metric highlight">
+        <div class="m-label">จำนวนเที่ยวรวม</div>
+        <div class="m-value">${trips > 0 ? trips : '—'}</div>
+        <div class="m-unit">เที่ยว</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Full Load / ส่วนเกิน</div>
+        <div class="m-value" style="font-size:16px;color:var(--success)">${fullTrips}</div>
+        <div class="m-unit">เต็ม / ${lastTripVol > 0 ? 1 : 0} มีส่วนเกิน</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Min ฐานคำนวณ/เที่ยว</div>
+        <div class="m-value">${min}</div>
+        <div class="m-unit">ลบ.ม.</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">ราคาส่วนเกิน</div>
+        <div class="m-value">${rate.toLocaleString()}</div>
+        <div class="m-unit">บ./ลบ.ม. (ก่อน VAT)</div>
+      </div>
+    </div>
+
+    <div class="card animate-in">
+      <div class="card-header"><div class="dot"></div>รายละเอียดเที่ยวและค่าส่วนเกิน</div>
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span class="bk-label">ปริมาณรวม</span>
+          <span class="bk-val">${vol.toFixed(1)} ลบ.ม.</span>
+        </div>
+        ${tripRows}
+        <div class="breakdown-row total">
+          <span class="bk-label">ค่าส่วนเกินรวม (ก่อน VAT)</span>
+          <span class="bk-val">${fmtB(totalExcessCost)}</span>
+        </div>
+        ${totalExcessCost > 0 ? `
+        <div class="breakdown-row" style="background:rgba(232,200,74,0.03);">
+          <span class="bk-label" style="font-size:11px;">รวม VAT 7%</span>
+          <span class="bk-val" style="font-size:13px;color:var(--muted);">${vatStr}</span>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// REFERENCE TABLE
+// ============================================================
+function renderRefTable() {
+  const tbody = document.getElementById('refTableBody');
+  const zones = ['N','NE','S','M','E','W'];
+  let html = '';
+  for (const z of zones) {
+    const d = MASTER[z];
+    const isActive = z === selectedZone;
+    const cls = isActive ? 'highlight-row' : '';
+
+    const bigRateNowStr = d.big.rateNow !== d.big.rateDec
+      ? `<span style="color:var(--muted);text-decoration:line-through;font-size:10px;">${d.big.rateNow}</span>`
+      : d.big.rateNow;
+    const bigRateDecCls = d.big.rateNow !== d.big.rateDec ? 'updated-rate' : '';
+
+    const smallRateNowStr = d.small.rateNow !== d.small.rateDec
+      ? `<span style="color:var(--muted);text-decoration:line-through;font-size:10px;">${d.small.rateNow}</span>`
+      : d.small.rateNow;
+    const smallRateDecCls = d.small.rateNow !== d.small.rateDec ? 'updated-rate' : '';
+
+    html += `<tr class="${cls}">
+      <td class="zone-code-cell">${z}</td>
+      <td class="zone-name-cell">${d.name}</td>
+      <td>${d.big.min}</td>
+      <td>${bigRateNowStr}</td>
+      <td class="${bigRateDecCls}">${d.big.rateDec}</td>
+      <td>${d.small.min}</td>
+      <td>${smallRateNowStr}</td>
+      <td class="${smallRateDecCls}">${d.small.rateDec}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+// Init
+render();
+renderRefTable();
+</script>
+</body>
+</html>
